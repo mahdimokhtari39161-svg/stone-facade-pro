@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const PORT = process.env.PORT || 10000;
 const ROOT = __dirname;
+const rate = new Map();
 const MIME = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
 const server = http.createServer(async (req,res) => {
   const origin=req.headers.origin||'*';
