@@ -1,5 +1,5 @@
 (() => {
-  const API = window.SFD_AI_API_URL || '/api/design';
+  const API = 'https://stone-facade-ai.onrender.com/api/design';
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const style = document.createElement('style');
