@@ -1,0 +1,12 @@
+{
+  "name": "stone-facade-pro-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI design backend for Stone Facade Pro",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
