@@ -23,17 +23,17 @@
     $('#sfdAiStatus').textContent = 'در حال تحلیل ساختمان، انتخاب سنگ‌ها و طراحی ترکیب نما...';
     try {
       if (typeof parts !== 'function' || typeof asg === 'undefined' || typeof stones === 'undefined' || typeof cfg === 'undefined') throw new Error('ساختار مدل سه‌بعدی آماده نیست؛ صفحه را یک بار تازه‌سازی کن.');
-      const payload = {prompt,style:$('#sfdAiStyle').value,budget:$('#sfdAiBudget').value,building:{type:cfg.t,width:window.cfg.w,depth:window.cfg.d,floors:window.cfg.n,floorHeight:window.cfg.fh},parts:parts().map(key=>({key,label:pl(key),currentStoneId:asg[key]})),stones:stones.filter(s=>s.on).map(s=>({id:s.id,name:s.name,kind:s.kind,price:s.price,finish:s.fin})),currentAssignments:{...window.asg}};
+      const payload = {prompt,style:$('#sfdAiStyle').value,budget:$('#sfdAiBudget').value,building:{type:cfg.t,width:cfg.w,depth:cfg.d,floors:cfg.n,floorHeight:cfg.fh},parts:parts().map(key=>({key,label:pl(key),currentStoneId:asg[key]})),stones:stones.filter(s=>s.on).map(s=>({id:s.id,name:s.name,kind:s.kind,price:s.price,finish:s.fin})),currentAssignments:{...asg}};
       const response = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const data = await response.json().catch(()=>({}));
       if (!response.ok) throw new Error(data.error || 'خطای سرور ('+response.status+')');
       const allowed = new Set(payload.stones.map(s=>Number(s.id)));
       const assignments = data.assignments || {};
-      const next = {...window.asg};
+      const next = {...asg};
       for (const p of payload.parts) { const id=Number(assignments[p.key]); if(allowed.has(id)) next[p.key]=id; }
-      hist.push(JSON.stringify(window.asg)); window.asg=next;
-      if(typeof applyAll==='function') window.applyAll();
-      if(typeof refresh==='function') window.refresh();
+      hist.push(JSON.stringify(asg)); asg=next;
+      if(typeof applyAll==='function') applyAll();
+      if(typeof refresh==='function') refresh();
       const names=payload.parts.map(p=>{const st=payload.stones.find(s=>s.id===Number(next[p.key]));return '<li><b>'+esc(p.label)+':</b> '+esc(st?.name||'بدون تغییر')+'</li>';}).join('');
       const recs=Array.isArray(data.recommendations)?data.recommendations.map(x=>'<li>'+esc(x)+'</li>').join(''):'';
       $('#sfdAiResult').innerHTML='<h3 style="margin:0 0 6px">'+esc(data.title||'طرح پیشنهادی هوش مصنوعی')+'</h3><p>'+esc(data.summary||'')+'</p><b>ترکیب اعمال‌شده روی مدل سه‌بعدی:</b><ul>'+names+'</ul>'+(recs?'<b>نکات طراحی:</b><ul>'+recs+'</ul>':'')+'<p><b>نورپردازی:</b> '+esc(data.lighting||'قابل تنظیم در محیط برنامه')+'</p><p style="color:#d8b77c">این طرح یک پیشنهاد مفهومی است؛ پیش از اجرا، نقشه اجرایی، دیتیل اتصال و الزامات سازه‌ای باید توسط متخصص بررسی شود.</p>';
